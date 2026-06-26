@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Tracker Hub</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; max-width: 600px; margin: auto; background-color: #f9f9f9; }
+    .container { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    input { width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    button { padding: 0.8rem 1.5rem; background: #007BFF; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; }
+    button:hover { background: #0056b3; }
+    #message { margin-top: 1rem; font-weight: bold; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Add Property to Sheet</h2>
+    <input type="text" id="propertyUrl" placeholder="Paste the Realtor URL here...">
+    <button onclick="submitUrl()">Pull Data & Save</button>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    // Paste your Google Apps Script Web App URL here
+    const webAppUrl = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+
+    async function submitUrl() {
+      const urlInput = document.getElementById('propertyUrl').value;
+      const msgDiv = document.getElementById('message');
+
+      if (!urlInput) {
+        msgDiv.innerText = 'Please enter a valid URL.';
+        msgDiv.style.color = 'red';
+        return;
+      }
+
+      msgDiv.innerText = 'Extracting property data...';
+      msgDiv.style.color = '#333';
+
+      try {
+        const response = await fetch(webAppUrl, {
+          method: 'POST',
+          body: JSON.stringify({ url: urlInput }),
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8', 
+          }
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          msgDiv.innerText = 'Property added to your tracker successfully!';
+          msgDiv.style.color = 'green';
+          document.getElementById('propertyUrl').value = '';
+        } else {
+          msgDiv.innerText = 'Error syncing with the sheet. Check backend logs.';
+          msgDiv.style.color = 'red';
+        }
+      } catch (error) {
+        msgDiv.innerText = 'Network error occurred.';
+        msgDiv.style.color = 'red';
+      }
+    }
+  </script>
+</body>
+</html>
